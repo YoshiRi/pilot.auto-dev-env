@@ -16,14 +16,19 @@ webauto ci firmware-image pull --project-id <id> --firmware-image-id <image-id> 
 # build
 ./build-image.sh <base-image> (<target-image>)
 
-# run (with GPU support)
-./run-dockerimage.sh <your-username>
+# run (with GPU support, choose an image with fzf)
+./run-dockerimage.sh
+
+# run with an explicit image
+./run-dockerimage.sh <image-name>
 
 # enter container with fzf selection
 ./enter_autoware_container.sh
 ```
 
 ### option
+
+`./run-dockerimage.sh` は image name を省略すると `fzf` でローカルの Docker image を選択します。
 
 `./run-dockerimage.sh` スクリプトのオプション: `--no-agnocast` を指定すると、`/dev/agnocast` デバイスをコンテナにマウントしません。
 
