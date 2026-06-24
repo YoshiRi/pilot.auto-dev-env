@@ -5,7 +5,7 @@ set -euo pipefail
 usage() {
   echo "Usage: $0 [image_name] [--no-agnocast]"
   echo "  image_name        : Docker image name. If omitted, select with fzf."
-  echo "  --no-agnocast     : Start autoware_no_agnocast instead of autoware"
+  echo "  --no-agnocast     : Start without compose.agnocast.yaml"
   exit "${1:-1}"
 }
 
@@ -15,6 +15,8 @@ require_command() {
     exit 1
   fi
 }
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
 
 choose_image() {
   require_command fzf
@@ -48,14 +50,14 @@ choose_image() {
 require_command docker
 
 image=""
-service="autoware"  # default
+agnocast=1
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help)
       usage 0
       ;;
     --no-agnocast)
-      service="autoware_no_agnocast"
+      agnocast=0
       ;;
     --*)
       echo "Unknown option: $1"
@@ -84,20 +86,25 @@ if [ -z "${CYCLONEDDS_URI:-}" ]; then
 fi
 
 # --- DDS_PATH 抽出 ---
-dds_path=$(echo "$CYCLONEDDS_URI" | sed 's|^file://||')
+if [ -z "${DDS_PATH:-}" ]; then
+  DDS_PATH=$(echo "$CYCLONEDDS_URI" | sed 's|^file://||')
+  export DDS_PATH
+fi
+
+compose_files=(-f compose.yaml -f compose.full.yaml)
+if [ "$agnocast" = "1" ]; then
+  compose_files+=(-f compose.agnocast.yaml)
+fi
 
 echo "🚀 Starting Autoware via docker compose"
 echo "  Image: ${image}"
-echo "  Service: ${service}"
+echo "  Mode: full"
+echo "  Agnocast: ${agnocast}"
 echo "  CYCLONEDDS_URI: ${CYCLONEDDS_URI}"
-echo "  DDS_PATH: ${dds_path}"
+echo "  DDS_PATH: ${DDS_PATH}"
 
 # --- compose 環境変数設定 ---
-export IMAGE_NAME="$image"
-export DDS_PATH="$dds_path"
-
-# --- 古いコンテナを消してから起動（必須） ---
-docker compose down --remove-orphans
+export FULL_IMAGE_NAME="$image"
 
 # --- 起動 ---
-docker compose run --rm -it "$service"
+docker compose "${compose_files[@]}" run --rm autoware

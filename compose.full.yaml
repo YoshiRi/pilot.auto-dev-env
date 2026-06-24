@@ -1,0 +1,9 @@
+services:
+  autoware:
+    image: ${FULL_IMAGE_NAME:-debug_new_streampetr}
+
+    environment:
+      AUTOWARE_MODE: full
+
+    volumes:
+      - ./docker/entrypoint.sh:/entrypoint.sh:ro

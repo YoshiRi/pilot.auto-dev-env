@@ -1,0 +1,15 @@
+services:
+  autoware:
+    image: ${DEV_IMAGE_NAME:-ghcr.io/autowarefoundation/autoware:universe-devel-cuda-humble}
+    working_dir: /home/aw/autoware
+
+    environment:
+      AUTOWARE_MODE: dev
+      HOST_UID: ${HOST_UID}
+      HOST_GID: ${HOST_GID}
+
+    volumes:
+      - ./docker/entrypoint.sh:/entrypoint.sh:ro
+      - ${HOME}/autoware:/home/aw/autoware:rw
+      - ${HOME}/autoware_data/maps:/home/aw/autoware_data/maps:rw
+      - ${HOME}/autoware_data/ml_models:/home/aw/autoware_data/ml_models:rw
