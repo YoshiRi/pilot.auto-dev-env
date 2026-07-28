@@ -20,4 +20,17 @@ autoware_compose_print_runtime_info dev "${dev_image}" "${dev_base_image}"
 
 compose_files=($(autoware_compose_dev_files))
 docker compose "${compose_files[@]}" up -d --build autoware
-docker compose "${compose_files[@]}" exec autoware "${command_to_run[@]}"
+container_id="$(docker compose "${compose_files[@]}" ps -q autoware)"
+if [[ -z "${container_id}" ]]; then
+  echo "Error: autoware service container is not running." >&2
+  exit 1
+fi
+
+exec_args=(--user aw)
+if [[ -t 0 && -t 1 ]]; then
+  exec_args+=(-it)
+else
+  exec_args+=(-i)
+fi
+
+docker exec "${exec_args[@]}" "${container_id}" "${command_to_run[@]}"

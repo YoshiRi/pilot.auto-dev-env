@@ -12,7 +12,6 @@ services:
     entrypoint: null
     privileged: false
     cap_add:
-      - NET_ADMIN
       - SYS_PTRACE
     security_opt:
       - seccomp:unconfined
@@ -25,9 +24,11 @@ services:
       AUTOWARE_HOME: /home/aw
       AUTOWARE_WORKSPACE: /home/aw/autoware
       CCACHE_DIR: /home/aw/.ccache
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
       HOME: /home/aw
-      HOST_UID: ${HOST_UID:-1000}
-      HOST_GID: ${HOST_GID:-1000}
+      HOST_UID: "${HOST_UID:-}"
+      HOST_GID: "${HOST_GID:-}"
       USERNAME: aw
       HOST_OPT_AUTOWARE: ${HOST_OPT_AUTOWARE:-/host_opt_autoware}
       MODEL_STORE_SRC: ${MODEL_STORE_SRC:-/host_opt_autoware/model-store}

@@ -6,7 +6,6 @@ services:
     environment:
       HISTFILE: /commandhistory/.bash_history
       PIP_CACHE_DIR: /home/aw/.cache/pip
-      SSH_AUTH_SOCK: /ssh-agent
 
     volumes:
       - .:/opt/pilot-auto-dev-env:ro

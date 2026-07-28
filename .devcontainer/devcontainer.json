@@ -9,16 +9,16 @@
   "workspaceFolder": "/home/aw/autoware",
   "remoteUser": "aw",
   "overrideCommand": false,
-  "updateRemoteUserUID": false,
+  "updateRemoteUserUID": true,
   "shutdownAction": "stopCompose",
   "postCreateCommand": "bash /opt/pilot-auto-dev-env/scripts/devcontainer/post_create.sh",
   "postStartCommand": "bash /opt/pilot-auto-dev-env/scripts/devcontainer/post_start.sh",
   "remoteEnv": {
     "CCACHE_DIR": "/home/aw/.ccache",
-    "SSH_AUTH_SOCK": "/ssh-agent"
+    "SSH_AUTH_SOCK": "/vscode-ssh-agent"
   },
   "mounts": [
-    "source=${localEnv:SSH_AUTH_SOCK},target=/ssh-agent,type=bind"
+    "source=${localEnv:SSH_AUTH_SOCK},target=/vscode-ssh-agent,type=bind"
   ],
   "customizations": {
     "vscode": {
@@ -30,10 +30,16 @@
       ],
       "settings": {
         "C_Cpp.default.compileCommands": "/home/aw/autoware/build/compile_commands.json",
+        "C_Cpp.intelliSenseEngine": "disabled",
         "clangd.arguments": [
           "--compile-commands-dir=/home/aw/autoware/build",
           "--background-index",
           "--clang-tidy"
+        ],
+        "cmake.configureArgs": [
+          "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+          "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
         ],
         "terminal.integrated.defaultProfile.linux": "fish",
         "terminal.integrated.profiles.linux": {

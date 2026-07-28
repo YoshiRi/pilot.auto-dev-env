@@ -109,6 +109,9 @@ autoware_compose_export_host_ids() {
 
 autoware_compose_dev_files() {
   printf '%s\n' -f compose.yaml -f compose.dev.yaml -f compose.devcontainer.yaml
+  if [[ -n "${SSH_AUTH_SOCK:-}" && -e "${SSH_AUTH_SOCK}" ]]; then
+    printf '%s\n' -f compose.ssh-agent.yaml
+  fi
 }
 
 autoware_compose_full_files() {

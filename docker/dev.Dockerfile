@@ -39,11 +39,13 @@ RUN set -eux; \
       "/home/${USERNAME}/.ccache" \
       "/home/${USERNAME}/.local/share/fish" \
       "/home/${USERNAME}/.vscode-server" \
+      /commandhistory \
       /opt/autoware/model-store \
       /opt/autoware/mlmodels \
       /etc/pilot-auto-dev-env; \
     chown -R "${USER_UID}:${USER_GID}" \
       "/home/${USERNAME}" \
+      /commandhistory \
       /opt/autoware/model-store \
       /opt/autoware/mlmodels
 
