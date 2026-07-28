@@ -1,13 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
-
-if [[ -z "${DDS_PATH:-}" && "${CYCLONEDDS_URI:-}" == file://* ]]; then
-  export DDS_PATH="${CYCLONEDDS_URI#file://}"
-fi
-
-docker compose \
-  -f compose.yaml \
-  -f compose.full.yaml \
-  run --rm autoware
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec "${script_dir}/full-shell" --no-agnocast "$@"

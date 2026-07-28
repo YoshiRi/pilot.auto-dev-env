@@ -1,9 +1,32 @@
 services:
   autoware:
     image: ${FULL_IMAGE_NAME:-debug_new_streampetr}
+    privileged: true
 
     environment:
       AUTOWARE_MODE: full
+      AUTOWARE_IMAGE_REF: ${FULL_IMAGE_NAME:-debug_new_streampetr}
+      AUTOWARE_HOME: /home/autoware
+      AUTOWARE_WORKSPACE: /home/autoware/ws
+      HOME: /home/autoware
+      HOST_OPT_AUTOWARE: ${HOST_OPT_AUTOWARE:-/host_opt_autoware}
+      MODEL_STORE_SRC: ${MODEL_STORE_SRC:-/host_opt_autoware/model-store}
+      MODEL_STORE_DST: ${MODEL_STORE_DST:-/opt/autoware/model-store}
+      SYNC_MODEL_STORE: ${SYNC_MODEL_STORE:-1}
+      MLMODEL_SRC: ${MLMODEL_SRC:-/host_opt_autoware/mlmodels}
+      MLMODEL_DST: ${MLMODEL_DST:-/opt/autoware/mlmodels}
+      SYNC_MLMODELS: ${SYNC_MLMODELS:-1}
+      MLMODEL_SYNC_MODE: ${MLMODEL_SYNC_MODE:-copy-no-overwrite}
 
     volumes:
       - ./docker/entrypoint.sh:/entrypoint.sh:ro
+      - ./docker/model_sync.sh:/usr/local/bin/autoware-model-sync:ro
+      - ${AUTOWARE_MAP_DIR:-${HOME}/autoware_map}:/home/autoware/autoware_map:rw
+      - ${AUTOWARE_BAG_DIR:-${HOME}/autoware_bag}:/home/autoware/autoware_bag:rw
+      - ${WEBAUTO_DIR:-${HOME}/.webauto}:/home/autoware/.webauto:rw
+
+      # Host /opt/autoware is mounted read-only to avoid masking container /opt/autoware.
+      - /opt/autoware:${HOST_OPT_AUTOWARE:-/host_opt_autoware}:ro
+
+    entrypoint: ["/entrypoint.sh"]
+    command: ["/bin/bash"]
