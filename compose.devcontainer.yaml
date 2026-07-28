@@ -1,0 +1,24 @@
+services:
+  autoware:
+    command: ["sleep", "infinity"]
+    init: true
+
+    environment:
+      HISTFILE: /commandhistory/.bash_history
+      PIP_CACHE_DIR: /home/aw/.cache/pip
+      SSH_AUTH_SOCK: /ssh-agent
+
+    volumes:
+      - .:/opt/pilot-auto-dev-env:ro
+      - vscode-server:/home/aw/.vscode-server
+      - ccache:/home/aw/.ccache
+      - pip-cache:/home/aw/.cache/pip
+      - fish-history:/home/aw/.local/share/fish
+      - command-history:/commandhistory
+
+volumes:
+  vscode-server:
+  ccache:
+  pip-cache:
+  fish-history:
+  command-history:

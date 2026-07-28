@@ -1,15 +1,45 @@
 services:
   autoware:
-    image: ${DEV_IMAGE_NAME:-ghcr.io/autowarefoundation/autoware:universe-devel-cuda-humble}
+    build:
+      context: .
+      dockerfile: docker/dev.Dockerfile
+      args:
+        DEV_IMAGE_NAME: ${DEV_IMAGE_NAME:-ghcr.io/autowarefoundation/autoware@sha256:089b0235c6f8860588ae63ae9923ba85e8e95c3bc1211ef84c18243eb719fbc9}
+        USERNAME: aw
+        USER_UID: ${HOST_UID:-1000}
+        USER_GID: ${HOST_GID:-1000}
+    image: ${DEV_LOCAL_IMAGE_NAME:-pilot-auto-dev:autoware-universe-devel-cuda-humble}
+    entrypoint: null
+    privileged: false
+    cap_add:
+      - NET_ADMIN
+      - SYS_PTRACE
+    security_opt:
+      - seccomp:unconfined
     working_dir: /home/aw/autoware
 
     environment:
       AUTOWARE_MODE: dev
-      HOST_UID: ${HOST_UID}
-      HOST_GID: ${HOST_GID}
+      AUTOWARE_IMAGE_REF: ${DEV_IMAGE_NAME:-ghcr.io/autowarefoundation/autoware@sha256:089b0235c6f8860588ae63ae9923ba85e8e95c3bc1211ef84c18243eb719fbc9}
+      AUTOWARE_LOCAL_IMAGE_REF: ${DEV_LOCAL_IMAGE_NAME:-pilot-auto-dev:autoware-universe-devel-cuda-humble}
+      AUTOWARE_HOME: /home/aw
+      AUTOWARE_WORKSPACE: /home/aw/autoware
+      CCACHE_DIR: /home/aw/.ccache
+      HOME: /home/aw
+      HOST_UID: ${HOST_UID:-1000}
+      HOST_GID: ${HOST_GID:-1000}
+      USERNAME: aw
+      HOST_OPT_AUTOWARE: ${HOST_OPT_AUTOWARE:-/host_opt_autoware}
+      MODEL_STORE_SRC: ${MODEL_STORE_SRC:-/host_opt_autoware/model-store}
+      MODEL_STORE_DST: ${MODEL_STORE_DST:-/opt/autoware/model-store}
+      SYNC_MODEL_STORE: ${SYNC_MODEL_STORE:-1}
+      MLMODEL_SRC: ${MLMODEL_SRC:-/host_opt_autoware/mlmodels}
+      MLMODEL_DST: ${MLMODEL_DST:-/opt/autoware/mlmodels}
+      SYNC_MLMODELS: ${SYNC_MLMODELS:-1}
+      MLMODEL_SYNC_MODE: ${MLMODEL_SYNC_MODE:-copy-no-overwrite}
 
     volumes:
-      - ./docker/entrypoint.sh:/entrypoint.sh:ro
-      - ${HOME}/autoware:/home/aw/autoware:rw
-      - ${HOME}/autoware_data/maps:/home/aw/autoware_data/maps:rw
-      - ${HOME}/autoware_data/ml_models:/home/aw/autoware_data/ml_models:rw
+      - ${AUTOWARE_WS:-${HOME}/autoware}:/home/aw/autoware:rw
+      - ${AUTOWARE_DATA_MAPS_DIR:-${HOME}/autoware_data/maps}:/home/aw/autoware_data/maps:rw
+      - ${AUTOWARE_DATA_ML_MODELS_DIR:-${HOME}/autoware_data/ml_models}:/home/aw/autoware_data/ml_models:rw
+      - /opt/autoware:${HOST_OPT_AUTOWARE:-/host_opt_autoware}:ro

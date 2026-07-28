@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "Usage: $0 [image_name] [--no-agnocast]"
+  exit "${1:-1}"
+}
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${script_dir}/lib/compose_env.bash"
+
+autoware_compose_cd_repo_root
+autoware_compose_require_command docker
+
+image=""
+agnocast=1
+while [[ "$#" -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      usage 0
+      ;;
+    --no-agnocast)
+      agnocast=0
+      ;;
+    --*)
+      echo "Unknown option: $1" >&2
+      usage
+      ;;
+    *)
+      if [[ -n "${image}" ]]; then
+        echo "Unexpected argument: $1" >&2
+        usage
+      fi
+      image="$1"
+      ;;
+  esac
+  shift
+done
+
+if [[ -n "${image}" ]]; then
+  export FULL_IMAGE_NAME="${image}"
+fi
+
+autoware_compose_prepare_env
+
+full_image="$(autoware_compose_env_or_default FULL_IMAGE_NAME "debug_new_streampetr")"
+autoware_compose_print_runtime_info full "${full_image}"
+echo "[autoware-compose] agnocast=${agnocast}"
+
+compose_files=($(autoware_compose_full_files "${agnocast}"))
+docker compose "${compose_files[@]}" run --rm autoware

@@ -2,7 +2,6 @@ services:
   autoware:
     network_mode: host
     ipc: host
-    privileged: true
 
     environment:
       DISPLAY: ${DISPLAY}
@@ -11,30 +10,12 @@ services:
       NVIDIA_VISIBLE_DEVICES: all
       NVIDIA_DRIVER_CAPABILITIES: all
 
-      HOST_OPT_AUTOWARE: ${HOST_OPT_AUTOWARE:-/host_opt_autoware}
-      MODEL_STORE_SRC: ${MODEL_STORE_SRC:-/host_opt_autoware/model-store}
-      MODEL_STORE_DST: ${MODEL_STORE_DST:-/opt/autoware/model-store}
-      SYNC_MODEL_STORE: ${SYNC_MODEL_STORE:-1}
-      MLMODEL_SRC: ${MLMODEL_SRC:-/host_opt_autoware/mlmodels}
-      MLMODEL_DST: ${MLMODEL_DST:-/opt/autoware/mlmodels}
-      SYNC_MLMODELS: ${SYNC_MLMODELS:-1}
-      MLMODEL_SYNC_MODE: ${MLMODEL_SYNC_MODE:-copy-no-overwrite}
-
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
-      - ${HOME}/autoware_map:/home/autoware/autoware_map:rw
-      - ${HOME}/autoware_bag:/home/autoware/autoware_bag:rw
       - ${DDS_PATH}:${DDS_PATH}:ro
-      - ${HOME}/.webauto:/home/autoware/.webauto:rw
-
-      # Host /opt/autoware is mounted read-only to avoid masking container /opt/autoware.
-      - /opt/autoware:${HOST_OPT_AUTOWARE:-/host_opt_autoware}:ro
 
     deploy:
       resources:
         reservations:
           devices:
             - capabilities: [gpu]
-
-    entrypoint: ["/entrypoint.sh"]
-    command: ["/bin/bash"]

@@ -18,20 +18,45 @@ At minimum, set `DDS_PATH` and `CYCLONEDDS_URI`.
 ## Workflows
 
 ```bash
-# Full image mode with Agnocast
-./scripts/shell-full
+# Start or rebuild the long-running dev container
+./scripts/dev-up
 
-# Full image mode without Agnocast
-./scripts/shell-full-no-agnocast
+# Attach a shell to the dev container
+./scripts/dev-shell
 
-# Dev container mode
+# Start a full image shell with Agnocast
+./scripts/full-shell
+
+# Start a full image shell without Agnocast
+./scripts/full-shell --no-agnocast
+
+# Stop the dev compose stack
+./scripts/down
+
+# Show dev compose status and configured image metadata
+./scripts/status
+```
+
+Legacy workflow wrappers are still available:
+
+```bash
 ./scripts/shell-dev
-
-# Dev container mode with fish shell
 ./scripts/shell-dev-fish
+./scripts/shell-full
+./scripts/shell-full-no-agnocast
 ```
 
 `compose.fish.yaml` requires the selected image to include `/usr/bin/fish`.
+
+VS Code Dev Containers can use `.devcontainer/devcontainer.json`, which opens the
+same `compose.yaml` + `compose.dev.yaml` service with `/home/aw/autoware` as the
+workspace folder.
+
+The Dev Container adds `compose.devcontainer.yaml` on top of dev mode. It keeps
+the dev image entrypoint, runs `sleep infinity` for VS Code attachment, connects
+as `aw`, and persists VS Code Server, ccache, pip cache, and shell history in
+named volumes. GitHub access uses SSH agent forwarding instead of mounting
+`~/.ssh`.
 
 ## Images
 
@@ -44,10 +69,14 @@ FULL_IMAGE_NAME=debug_new_streampetr
 Dev mode uses:
 
 ```text
-DEV_IMAGE_NAME=ghcr.io/autowarefoundation/autoware:universe-devel-cuda-humble
+DEV_IMAGE_NAME=ghcr.io/autowarefoundation/autoware@sha256:089b0235c6f8860588ae63ae9923ba85e8e95c3bc1211ef84c18243eb719fbc9
+DEV_LOCAL_IMAGE_NAME=pilot-auto-dev:autoware-universe-devel-cuda-humble
+AUTOWARE_WS=${HOME}/autoware
 ```
 
-Override either value in `.env` or in the command environment.
+Override these values in `.env` or in the command environment. The launch
+scripts print the configured image reference, local digest or image ID when
+available, ROS distro, and CUDA metadata before starting containers.
 
 The legacy wrapper is still available for full image mode:
 

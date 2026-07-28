@@ -4,6 +4,5 @@ services:
       - ${HOME}/.config/fish:/home/aw/.config/fish:ro
       - ${HOME}/.config/starship.toml:/home/aw/.config/starship.toml:ro
       - ${HOME}/.gitconfig:/home/aw/.gitconfig:ro
-      - ${HOME}/.ssh:/home/aw/.ssh:ro
 
     command: ["/usr/bin/fish"]

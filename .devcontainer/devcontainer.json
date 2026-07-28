@@ -1,0 +1,50 @@
+{
+  "name": "Autoware Dev",
+  "dockerComposeFile": [
+    "../compose.yaml",
+    "../compose.dev.yaml",
+    "../compose.devcontainer.yaml"
+  ],
+  "service": "autoware",
+  "workspaceFolder": "/home/aw/autoware",
+  "remoteUser": "aw",
+  "overrideCommand": false,
+  "updateRemoteUserUID": false,
+  "shutdownAction": "stopCompose",
+  "postCreateCommand": "bash /opt/pilot-auto-dev-env/scripts/devcontainer/post_create.sh",
+  "postStartCommand": "bash /opt/pilot-auto-dev-env/scripts/devcontainer/post_start.sh",
+  "remoteEnv": {
+    "CCACHE_DIR": "/home/aw/.ccache",
+    "SSH_AUTH_SOCK": "/ssh-agent"
+  },
+  "mounts": [
+    "source=${localEnv:SSH_AUTH_SOCK},target=/ssh-agent,type=bind"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "llvm-vs-code-extensions.vscode-clangd",
+        "ms-python.python",
+        "ms-vscode.cmake-tools",
+        "ms-vscode.cpptools"
+      ],
+      "settings": {
+        "C_Cpp.default.compileCommands": "/home/aw/autoware/build/compile_commands.json",
+        "clangd.arguments": [
+          "--compile-commands-dir=/home/aw/autoware/build",
+          "--background-index",
+          "--clang-tidy"
+        ],
+        "terminal.integrated.defaultProfile.linux": "fish",
+        "terminal.integrated.profiles.linux": {
+          "bash": {
+            "path": "/bin/bash"
+          },
+          "fish": {
+            "path": "/usr/bin/fish"
+          }
+        }
+      }
+    }
+  }
+}

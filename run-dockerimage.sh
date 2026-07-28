@@ -16,7 +16,10 @@ require_command() {
   fi
 }
 
-cd "$(dirname "${BASH_SOURCE[0]}")"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${script_dir}/scripts/lib/compose_env.bash"
+
+autoware_compose_cd_repo_root
 
 choose_image() {
   require_command fzf
@@ -78,33 +81,9 @@ if [ -z "$image" ]; then
   image="$(choose_image)"
 fi
 
-# --- CYCLONEDDS_URI 確認 ---
-if [ -z "${CYCLONEDDS_URI:-}" ]; then
-  echo "❌ Error: CYCLONEDDS_URI is not set."
-  echo "Please export: CYCLONEDDS_URI=file:///path/to/cyclonedds.xml"
-  exit 1
+args=("${image}")
+if [ "$agnocast" = "0" ]; then
+  args+=(--no-agnocast)
 fi
 
-# --- DDS_PATH 抽出 ---
-if [ -z "${DDS_PATH:-}" ]; then
-  DDS_PATH=$(echo "$CYCLONEDDS_URI" | sed 's|^file://||')
-  export DDS_PATH
-fi
-
-compose_files=(-f compose.yaml -f compose.full.yaml)
-if [ "$agnocast" = "1" ]; then
-  compose_files+=(-f compose.agnocast.yaml)
-fi
-
-echo "🚀 Starting Autoware via docker compose"
-echo "  Image: ${image}"
-echo "  Mode: full"
-echo "  Agnocast: ${agnocast}"
-echo "  CYCLONEDDS_URI: ${CYCLONEDDS_URI}"
-echo "  DDS_PATH: ${DDS_PATH}"
-
-# --- compose 環境変数設定 ---
-export FULL_IMAGE_NAME="$image"
-
-# --- 起動 ---
-docker compose "${compose_files[@]}" run --rm autoware
+exec "${script_dir}/scripts/full-shell" "${args[@]}"

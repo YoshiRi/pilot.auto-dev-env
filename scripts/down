@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${script_dir}/lib/compose_env.bash"
+
+autoware_compose_cd_repo_root
+autoware_compose_require_command docker
+autoware_compose_prepare_env
+autoware_compose_export_host_ids
+
+compose_files=($(autoware_compose_dev_files))
+docker compose "${compose_files[@]}" down "$@"

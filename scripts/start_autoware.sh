@@ -1,7 +1,12 @@
 #!/bin/bash
 set -e
-source /opt/ros/humble/setup.bash
-source /home/autoware/ws/install/setup.bash
+
+ROS_DISTRO="${ROS_DISTRO:-humble}"
+AUTOWARE_HOME="${AUTOWARE_HOME:-/home/autoware}"
+AUTOWARE_WORKSPACE="${AUTOWARE_WORKSPACE:-${AUTOWARE_HOME}/ws}"
+
+source "/opt/ros/${ROS_DISTRO}/setup.bash"
+source "${AUTOWARE_WORKSPACE}/install/setup.bash"
 
 echo "[*] Starting Autoware session..."
 exec bash
