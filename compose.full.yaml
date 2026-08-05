@@ -9,6 +9,7 @@ services:
       AUTOWARE_HOME: /home/autoware
       AUTOWARE_WORKSPACE: /home/autoware/ws
       HOME: /home/autoware
+      ROS_DISTRO: ${ROS_DISTRO:-humble}
       HOST_OPT_AUTOWARE: ${HOST_OPT_AUTOWARE:-/host_opt_autoware}
       MODEL_STORE_SRC: ${MODEL_STORE_SRC:-/host_opt_autoware/model-store}
       MODEL_STORE_DST: ${MODEL_STORE_DST:-/opt/autoware/model-store}

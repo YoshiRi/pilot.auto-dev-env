@@ -17,6 +17,7 @@ RUN apt-get update && \
       gdb \
       git \
       less \
+      python3-argcomplete \
       python3-pip \
       rsync \
       vim && \

@@ -3,6 +3,8 @@ set -euo pipefail
 
 workspace="${AUTOWARE_WORKSPACE:-/home/aw/autoware}"
 
+bash /opt/pilot-auto-dev-env/scripts/devcontainer/sync_fish_config.sh
+
 mkdir -p \
   "${workspace}/src" \
   "${workspace}/build" \

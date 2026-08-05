@@ -5,6 +5,8 @@ workspace="${AUTOWARE_WORKSPACE:-/home/aw/autoware}"
 image_ref_path="/etc/pilot-auto-dev-env/base-image"
 stamp_path="${workspace}/.pilot-auto-dev-image"
 
+bash /opt/pilot-auto-dev-env/scripts/devcontainer/sync_fish_config.sh
+
 echo "[devcontainer] AUTOWARE_IMAGE_REF=${AUTOWARE_IMAGE_REF:-unknown}"
 echo "[devcontainer] AUTOWARE_LOCAL_IMAGE_REF=${AUTOWARE_LOCAL_IMAGE_REF:-unknown}"
 echo "[devcontainer] ROS_DISTRO=${ROS_DISTRO:-unknown}"

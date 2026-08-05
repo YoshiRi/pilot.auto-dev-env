@@ -55,6 +55,21 @@ autoware_compose_dotenv_get() {
     value="${value:1:${#value}-2}"
   fi
 
+  autoware_compose_expand_dotenv_value "${value}"
+}
+
+autoware_compose_expand_dotenv_value() {
+  local value="$1"
+  local home="${HOME:-}"
+
+  if [[ -n "${home}" ]]; then
+    value="${value//\$\{HOME\}/${home}}"
+    value="${value//\$HOME/${home}}"
+    if [[ "${value}" == "~/"* ]]; then
+      value="${home}${value:1}"
+    fi
+  fi
+
   printf '%s\n' "${value}"
 }
 
@@ -120,6 +135,14 @@ autoware_compose_full_files() {
   printf '%s\n' -f compose.yaml -f compose.full.yaml
   if [[ "${agnocast}" == "1" ]]; then
     printf '%s\n' -f compose.agnocast.yaml
+  fi
+}
+
+autoware_compose_check_agnocast_host() {
+  if [[ ! -e /dev/agnocast ]]; then
+    echo "Error: /dev/agnocast is not available on the host." >&2
+    echo "Load the Agnocast kernel module on the host, or run with --no-agnocast." >&2
+    exit 1
   fi
 }
 

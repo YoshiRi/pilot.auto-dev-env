@@ -58,6 +58,17 @@ as `aw`, and persists VS Code Server, ccache, pip cache, and shell history in
 named volumes. GitHub access uses SSH agent forwarding instead of mounting
 `~/.ssh`.
 
+In Dev Container mode, host `/opt/autoware` is bind-mounted directly to the same
+container path. The startup model copy is disabled in this mode to avoid copying
+a bind mount onto itself.
+
+To allow the dev container user to create files such as generated engine files
+directly under `/opt/autoware`, align host ownership once:
+
+```bash
+./scripts/enable-opt-autoware-rw
+```
+
 ## Images
 
 Full mode uses:
@@ -105,6 +116,7 @@ MODEL_STORE_DST=/opt/autoware/model-store
 MLMODEL_SRC=/host_opt_autoware/mlmodels
 MLMODEL_DST=/opt/autoware/mlmodels
 MLMODEL_SYNC_MODE=copy-no-overwrite
+HOST_OPT_AUTOWARE_RW_DIR=/opt/autoware
 ```
 
 `copy-no-overwrite` preserves existing destination files. `rsync-no-delete` and `rsync-delete` are also supported when the selected image includes `rsync`.

@@ -6,9 +6,13 @@ services:
     environment:
       HISTFILE: /commandhistory/.bash_history
       PIP_CACHE_DIR: /home/aw/.cache/pip
+      SYNC_MODEL_STORE: "0"
+      SYNC_MLMODELS: "0"
 
     volumes:
       - .:/opt/pilot-auto-dev-env:ro
+      - ${HOME}/.config/fish:/mnt/host-fish-config:ro
+      - ${HOST_OPT_AUTOWARE_RW_DIR:-/opt/autoware}:/opt/autoware:rw
       - vscode-server:/home/aw/.vscode-server
       - ccache:/home/aw/.ccache
       - pip-cache:/home/aw/.cache/pip

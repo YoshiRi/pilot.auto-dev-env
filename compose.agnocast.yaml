@@ -1,4 +1,8 @@
 services:
   autoware:
+    environment:
+      ENABLE_AGNOCAST: "1"
+      AGNOCAST_BRIDGE_MODE: ${AGNOCAST_BRIDGE_MODE:-standard}
+
     devices:
       - /dev/agnocast:/dev/agnocast

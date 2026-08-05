@@ -47,5 +47,9 @@ full_image="$(autoware_compose_env_or_default FULL_IMAGE_NAME "debug_new_streamp
 autoware_compose_print_runtime_info full "${full_image}"
 echo "[autoware-compose] agnocast=${agnocast}"
 
+if [[ "${agnocast}" == "1" ]]; then
+  autoware_compose_check_agnocast_host
+fi
+
 compose_files=($(autoware_compose_full_files "${agnocast}"))
 docker compose "${compose_files[@]}" run --rm autoware
